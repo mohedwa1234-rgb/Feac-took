@@ -10,7 +10,11 @@ export const users = pgTable('users', {
   username: varchar('username', { length: 50 }).unique().notNull(),
   email: varchar('email', { length: 255 }).unique().notNull(),
   password: text('password').notNull(),
-  facebookId: text('facebook_id').unique(),
+  // NOTE: no .unique() here — drizzle-kit push asks an interactive
+  // "truncate the table?" question for a new unique constraint on a
+  // non-empty table, which hangs Render builds for 2h. Uniqueness is
+  // enforced in code (getUserByFacebookId lookup before create/link).
+  facebookId: text('facebook_id'),
   fullName: varchar('full_name', { length: 100 }),
   bio: text('bio'),
   avatar: text('avatar'),
