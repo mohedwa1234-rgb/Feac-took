@@ -3,7 +3,7 @@ services:
     name: facetok
     runtime: node
     plan: free
-    buildCommand: npm install && npm run build && npm run db:push
+    buildCommand: npm install --include=dev && npm run build && npm run db:push
     startCommand: npm start
     envVars:
       - key: NODE_ENV
