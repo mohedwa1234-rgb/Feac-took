@@ -46,7 +46,7 @@ interface RequestWithUser extends express.Request {
 }
 
 // ========== المصادقة ==========
-router.post('/api/register', async (req, res) => {
+router.post('/register', async (req, res) => {
   try {
     const userData = insertUserSchema.parse(req.body);
     if (await storage.getUserByUsername(userData.username)) {
@@ -71,7 +71,7 @@ router.post('/api/register', async (req, res) => {
   }
 });
 
-router.post('/api/login', (req, res, next) => {
+router.post('/login', (req, res, next) => {
   passport.authenticate('local', (err: any, user: any, info: any) => {
     if (err) return next(err);
     if (!user) return res.status(401).json({ message: info?.message || 'فشل تسجيل الدخول' });
@@ -82,19 +82,19 @@ router.post('/api/login', (req, res, next) => {
   })(req, res, next);
 });
 
-router.post('/api/logout', (req, res) => {
+router.post('/logout', (req, res) => {
   req.logout((err) => {
     if (err) return res.status(500).json({ message: 'خطأ في تسجيل الخروج' });
     res.json({ message: 'تم تسجيل الخروج بنجاح' });
   });
 });
 
-router.get('/api/me', authenticateToken, (req: RequestWithUser, res) => {
+router.get('/me', authenticateToken, (req: RequestWithUser, res) => {
   res.json({ user: { ...req.user, password: undefined } });
 });
 
 // ========== المستخدمين ==========
-router.get('/api/users/:id', async (req, res) => {
+router.get('/users/:id', async (req, res) => {
   try {
     const user = await storage.getUser(parseInt(req.params.id));
     if (!user) return res.status(404).json({ message: 'المستخدم غير موجود' });
@@ -105,7 +105,7 @@ router.get('/api/users/:id', async (req, res) => {
   }
 });
 
-router.put('/api/users/profile', authenticateToken, upload.fields([
+router.put('/users/profile', authenticateToken, upload.fields([
   { name: 'avatar', maxCount: 1 },
   { name: 'cover', maxCount: 1 }
 ]), async (req: RequestWithUser, res) => {
@@ -126,7 +126,7 @@ router.put('/api/users/profile', authenticateToken, upload.fields([
 });
 
 // ========== المنشورات ==========
-router.post('/api/posts', authenticateToken, upload.single('media'), async (req: RequestWithUser, res) => {
+router.post('/posts', authenticateToken, upload.single('media'), async (req: RequestWithUser, res) => {
   try {
     const userId = req.user.id;
     const { content, isReel } = req.body;
@@ -145,7 +145,7 @@ router.post('/api/posts', authenticateToken, upload.single('media'), async (req:
   }
 });
 
-router.get('/api/posts', async (req, res) => {
+router.get('/posts', async (req, res) => {
   try {
     const limit = parseInt(req.query.limit as string) || 20;
     const offset = parseInt(req.query.offset as string) || 0;
@@ -155,7 +155,7 @@ router.get('/api/posts', async (req, res) => {
   }
 });
 
-router.get('/api/reels', async (req, res) => {
+router.get('/reels', async (req, res) => {
   try {
     const limit = parseInt(req.query.limit as string) || 10;
     const offset = parseInt(req.query.offset as string) || 0;
@@ -165,7 +165,7 @@ router.get('/api/reels', async (req, res) => {
   }
 });
 
-router.post('/api/posts/:id/like', authenticateToken, async (req: RequestWithUser, res) => {
+router.post('/posts/:id/like', authenticateToken, async (req: RequestWithUser, res) => {
   try {
     const postId = parseInt(req.params.id);
     const userId = req.user.id;
@@ -183,7 +183,7 @@ router.post('/api/posts/:id/like', authenticateToken, async (req: RequestWithUse
 });
 
 // ========== التعليقات ==========
-router.post('/api/posts/:id/comments', authenticateToken, async (req: RequestWithUser, res) => {
+router.post('/posts/:id/comments', authenticateToken, async (req: RequestWithUser, res) => {
   try {
     const postId = parseInt(req.params.id);
     const userId = req.user.id;
@@ -194,7 +194,7 @@ router.post('/api/posts/:id/comments', authenticateToken, async (req: RequestWit
   }
 });
 
-router.get('/api/posts/:id/comments', async (req, res) => {
+router.get('/posts/:id/comments', async (req, res) => {
   try {
     const postId = parseInt(req.params.id);
     res.json(await storage.getComments(postId));
@@ -204,7 +204,7 @@ router.get('/api/posts/:id/comments', async (req, res) => {
 });
 
 // ========== العلاقات ==========
-router.post('/api/follow/:userId', authenticateToken, async (req: RequestWithUser, res) => {
+router.post('/follow/:userId', authenticateToken, async (req: RequestWithUser, res) => {
   try {
     const followerId = req.user.id;
     const followingId = parseInt(req.params.userId);
@@ -216,7 +216,7 @@ router.post('/api/follow/:userId', authenticateToken, async (req: RequestWithUse
   }
 });
 
-router.delete('/api/follow/:userId', authenticateToken, async (req: RequestWithUser, res) => {
+router.delete('/follow/:userId', authenticateToken, async (req: RequestWithUser, res) => {
   try {
     const followerId = req.user.id;
     const followingId = parseInt(req.params.userId);
@@ -228,7 +228,7 @@ router.delete('/api/follow/:userId', authenticateToken, async (req: RequestWithU
 });
 
 // ========== مفاتيح Groq ==========
-router.post('/api/groq-keys', authenticateToken, async (req: RequestWithUser, res) => {
+router.post('/groq-keys', authenticateToken, async (req: RequestWithUser, res) => {
   try {
     const { name, type, key } = req.body;
     if (!name || !type || !key) return res.status(400).json({ message: 'الاسم والنوع والمفتاح مطلوبون' });
@@ -246,7 +246,7 @@ router.post('/api/groq-keys', authenticateToken, async (req: RequestWithUser, re
   }
 });
 
-router.get('/api/groq-keys', authenticateToken, async (req: RequestWithUser, res) => {
+router.get('/groq-keys', authenticateToken, async (req: RequestWithUser, res) => {
   try {
     res.json(await storage.getGroqKeys(req.user.id));
   } catch {
@@ -254,7 +254,7 @@ router.get('/api/groq-keys', authenticateToken, async (req: RequestWithUser, res
   }
 });
 
-router.delete('/api/groq-keys/:id', authenticateToken, async (req: RequestWithUser, res) => {
+router.delete('/groq-keys/:id', authenticateToken, async (req: RequestWithUser, res) => {
   try {
     const keyId = parseInt(req.params.id);
     const key = await storage.getGroqKeyById(keyId);
@@ -267,7 +267,7 @@ router.delete('/api/groq-keys/:id', authenticateToken, async (req: RequestWithUs
 });
 
 // ========== نظام النقاط ==========
-router.get('/api/credits', authenticateToken, async (req: RequestWithUser, res) => {
+router.get('/credits', authenticateToken, async (req: RequestWithUser, res) => {
   try {
     res.json({ credits: await storage.getUserCredits(req.user.id) });
   } catch {
@@ -275,7 +275,7 @@ router.get('/api/credits', authenticateToken, async (req: RequestWithUser, res) 
   }
 });
 
-router.get('/api/credits-info', authenticateToken, async (req: RequestWithUser, res) => {
+router.get('/credits-info', authenticateToken, async (req: RequestWithUser, res) => {
   const lang = req.user.language || 'ar';
   const info = {
     ar: {
@@ -296,7 +296,7 @@ router.get('/api/credits-info', authenticateToken, async (req: RequestWithUser, 
   res.json(info[lang] || info.ar);
 });
 
-router.get('/api/transactions', authenticateToken, async (req: RequestWithUser, res) => {
+router.get('/transactions', authenticateToken, async (req: RequestWithUser, res) => {
   try {
     res.json(await storage.getTransactions(req.user.id));
   } catch {
@@ -305,7 +305,7 @@ router.get('/api/transactions', authenticateToken, async (req: RequestWithUser, 
 });
 
 // ========== ترجمة النصوص ==========
-router.post('/api/translate', authenticateToken, async (req: RequestWithUser, res) => {
+router.post('/translate', authenticateToken, async (req: RequestWithUser, res) => {
   try {
     const { text, targetLanguage } = req.body;
     if (!text || !targetLanguage) return res.status(400).json({ message: 'النص واللغة مطلوبان' });
@@ -318,7 +318,7 @@ router.post('/api/translate', authenticateToken, async (req: RequestWithUser, re
   }
 });
 
-router.post('/api/translate-page', authenticateToken, async (req: RequestWithUser, res) => {
+router.post('/translate-page', authenticateToken, async (req: RequestWithUser, res) => {
   try {
     const { html, targetLanguage } = req.body;
     if (!html || !targetLanguage) return res.status(400).json({ message: 'النص واللغة مطلوبان' });
@@ -331,7 +331,7 @@ router.post('/api/translate-page', authenticateToken, async (req: RequestWithUse
   }
 });
 
-router.post('/api/generate-post', authenticateToken, async (req: RequestWithUser, res) => {
+router.post('/generate-post', authenticateToken, async (req: RequestWithUser, res) => {
   try {
     const { prompt } = req.body;
     if (!prompt) return res.status(400).json({ message: 'الموضوع مطلوب' });
@@ -343,7 +343,7 @@ router.post('/api/generate-post', authenticateToken, async (req: RequestWithUser
   }
 });
 
-router.post('/api/analyze-sentiment', authenticateToken, async (req: RequestWithUser, res) => {
+router.post('/analyze-sentiment', authenticateToken, async (req: RequestWithUser, res) => {
   try {
     const { text } = req.body;
     if (!text) return res.status(400).json({ message: 'النص مطلوب' });
@@ -356,7 +356,7 @@ router.post('/api/analyze-sentiment', authenticateToken, async (req: RequestWith
 });
 
 // ========== دبلجة الفيديو ==========
-router.post('/api/dub-video', authenticateToken, upload.single('video'), async (req: RequestWithUser, res) => {
+router.post('/dub-video', authenticateToken, upload.single('video'), async (req: RequestWithUser, res) => {
   try {
     const userId = req.user.id;
     const { targetLanguage } = req.body;
@@ -371,7 +371,7 @@ router.post('/api/dub-video', authenticateToken, upload.single('video'), async (
   }
 });
 
-router.get('/api/dub-jobs', authenticateToken, async (req: RequestWithUser, res) => {
+router.get('/dub-jobs', authenticateToken, async (req: RequestWithUser, res) => {
   try {
     res.json(await storage.getVideoDubbingJobs(req.user.id));
   } catch {
@@ -380,7 +380,7 @@ router.get('/api/dub-jobs', authenticateToken, async (req: RequestWithUser, res)
 });
 
 // ========== دبلجة الصوت ==========
-router.post('/api/dub-to-speech', authenticateToken, async (req, res) => {
+router.post('/dub-to-speech', authenticateToken, async (req, res) => {
   try {
     const { text, language } = req.body;
     if (!text || !language) return res.status(400).json({ message: 'النص واللغة مطلوبان' });
@@ -393,7 +393,7 @@ router.post('/api/dub-to-speech', authenticateToken, async (req, res) => {
 });
 
 // ========== الإشعارات ==========
-router.get('/api/notifications', authenticateToken, async (req: RequestWithUser, res) => {
+router.get('/notifications', authenticateToken, async (req: RequestWithUser, res) => {
   try {
     res.json(await storage.getNotifications(req.user.id));
   } catch {
@@ -401,7 +401,7 @@ router.get('/api/notifications', authenticateToken, async (req: RequestWithUser,
   }
 });
 
-router.post('/api/notifications/:id/read', authenticateToken, async (req, res) => {
+router.post('/notifications/:id/read', authenticateToken, async (req, res) => {
   try {
     await storage.markNotificationAsRead(parseInt(req.params.id));
     res.json({ message: 'تم تحديث الإشعار' });
@@ -410,8 +410,46 @@ router.post('/api/notifications/:id/read', authenticateToken, async (req, res) =
   }
 });
 
+// ========== المتابعون ==========
+router.get('/followers/:userId', async (req, res) => {
+  try {
+    const users = await storage.getFollowers(parseInt(req.params.userId));
+    res.json(users.map(({ password, ...rest }: any) => rest));
+  } catch {
+    res.status(500).json({ message: 'خطأ في جلب المتابعين' });
+  }
+});
+
+router.get('/following/:userId', async (req, res) => {
+  try {
+    const users = await storage.getFollowing(parseInt(req.params.userId));
+    res.json(users.map(({ password, ...rest }: any) => rest));
+  } catch {
+    res.status(500).json({ message: 'خطأ في جلب المتابَعين' });
+  }
+});
+
+// ========== الرسائل ==========
+router.get('/messages/:userId', authenticateToken, async (req: RequestWithUser, res) => {
+  try {
+    res.json(await storage.getMessagesBetween(req.user.id, parseInt(req.params.userId)));
+  } catch {
+    res.status(500).json({ message: 'خطأ في جلب الرسائل' });
+  }
+});
+
+router.post('/messages', authenticateToken, async (req: RequestWithUser, res) => {
+  try {
+    const { receiverId, content } = req.body;
+    if (!receiverId || !content) return res.status(400).json({ message: 'المستلم والنص مطلوبان' });
+    res.status(201).json(await storage.createMessage({ senderId: req.user.id, receiverId, content }));
+  } catch {
+    res.status(500).json({ message: 'خطأ في إرسال الرسالة' });
+  }
+});
+
 // ========== مسارات الإدارة ==========
-router.get('/api/admin/users', authenticateToken, isAdmin, async (req: RequestWithUser, res) => {
+router.get('/admin/users', authenticateToken, isAdmin, async (req: RequestWithUser, res) => {
   try {
     const masterKey = req.headers['x-master-key'];
     if (!storage.validateMasterKey(masterKey as string)) return res.status(403).json({ message: 'غير مصرح' });
@@ -422,7 +460,7 @@ router.get('/api/admin/users', authenticateToken, isAdmin, async (req: RequestWi
   }
 });
 
-router.get('/api/admin/stats', authenticateToken, isAdmin, async (req: RequestWithUser, res) => {
+router.get('/admin/stats', authenticateToken, isAdmin, async (req: RequestWithUser, res) => {
   try {
     const masterKey = req.headers['x-master-key'];
     if (!storage.validateMasterKey(masterKey as string)) return res.status(403).json({ message: 'غير مصرح' });
@@ -436,7 +474,7 @@ router.get('/api/admin/stats', authenticateToken, isAdmin, async (req: RequestWi
   }
 });
 
-router.post('/api/admin/users/:userId/toggle', authenticateToken, isAdmin, async (req: RequestWithUser, res) => {
+router.post('/admin/users/:userId/toggle', authenticateToken, isAdmin, async (req: RequestWithUser, res) => {
   try {
     const masterKey = req.headers['x-master-key'];
     if (!storage.validateMasterKey(masterKey as string)) return res.status(403).json({ message: 'غير مصرح' });
@@ -450,7 +488,7 @@ router.post('/api/admin/users/:userId/toggle', authenticateToken, isAdmin, async
   }
 });
 
-router.post('/api/admin/credits/:userId', authenticateToken, isAdmin, async (req: RequestWithUser, res) => {
+router.post('/admin/credits/:userId', authenticateToken, isAdmin, async (req: RequestWithUser, res) => {
   try {
     const masterKey = req.headers['x-master-key'];
     if (!storage.validateMasterKey(masterKey as string)) return res.status(403).json({ message: 'غير مصرح' });

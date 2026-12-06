@@ -10,8 +10,8 @@ const userSockets = new Map();
 export function initializeSocket(httpServer: HttpServer) {
   io = new Server(httpServer, {
     cors: {
-      origin: process.env.NODE_ENV === 'production' 
-        ? process.env.CLIENT_URL 
+      origin: process.env.NODE_ENV === 'production'
+        ? (process.env.CLIENT_URL || process.env.RENDER_EXTERNAL_URL)
         : 'http://localhost:5173',
       credentials: true
     }

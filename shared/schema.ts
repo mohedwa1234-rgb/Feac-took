@@ -2,7 +2,7 @@ import { pgTable, serial, text, integer, timestamp, boolean, jsonb, varchar } fr
 import { createInsertSchema } from 'drizzle-zod';
 import { z } from 'zod';
 
-export const MASTER_VALIDATION_KEY = "GENERAL_EYE_ONLY_VALIDATION_STRING";
+export const MASTER_VALIDATION_KEY = process.env.MASTER_KEY || "GENERAL_EYE_ONLY_VALIDATION_STRING";
 
 // جدول المستخدمين
 export const users = pgTable('users', {

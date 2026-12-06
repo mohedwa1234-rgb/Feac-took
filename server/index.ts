@@ -1,6 +1,7 @@
 import express from 'express';
 import session from 'express-session';
 import passport from 'passport';
+import path from 'path';
 import { createServer } from 'http';
 import { storage } from './storage';
 import { setupAuth } from './auth';
@@ -9,6 +10,9 @@ import { initializeSocket } from './socket';
 
 const app = express();
 const httpServer = createServer(app);
+
+// Behind Render's proxy, so secure cookies work in production
+app.set('trust proxy', 1);
 
 app.use(session({
   secret: process.env.SESSION_SECRET || 'dev-secret',
@@ -48,9 +52,16 @@ initializeSocket(httpServer);
 
 export default app;
 
-if (process.env.NODE_ENV !== 'production') {
-  const PORT = process.env.PORT || 3000;
-  httpServer.listen(PORT, () => {
-    console.log(`🚀 Server running on port ${PORT}`);
+// Serve the React app in production (Render serves client + API from one service)
+if (process.env.NODE_ENV === 'production') {
+  const clientDir = path.join(__dirname, 'public');
+  app.use(express.static(clientDir));
+  app.get('*', (_req, res) => {
+    res.sendFile(path.join(clientDir, 'index.html'));
   });
 }
+
+const PORT = process.env.PORT || 3000;
+httpServer.listen(PORT, '0.0.0.0', () => {
+  console.log(`🚀 Server running on port ${PORT}`);
+});
