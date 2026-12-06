@@ -84,6 +84,20 @@ const Login: React.FC = () => {
           </button>
         </form>
 
+        <div className="mt-4 flex flex-col gap-3">
+          <div className="flex items-center gap-3 text-xs text-muted-foreground">
+            <span className="h-px flex-1 bg-border" />
+            أو
+            <span className="h-px flex-1 bg-border" />
+          </div>
+          <a
+            href="/api/auth/facebook"
+            className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-[#1877F2] text-sm font-semibold text-white transition-opacity hover:opacity-90"
+          >
+            الدخول عبر فيسبوك
+          </a>
+        </div>
+
         <p className="mt-6 text-center text-sm text-muted-foreground">
           ليس لديك حساب؟{' '}
           <Link to="/register" className="font-semibold text-primary hover:underline">

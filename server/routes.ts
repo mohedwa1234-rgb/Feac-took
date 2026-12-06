@@ -89,6 +89,24 @@ router.post('/logout', (req, res) => {
   });
 });
 
+// ========== الدخول عبر فيسبوك ==========
+router.get('/auth/facebook', (req, res, next) => {
+  if (!process.env.FACEBOOK_APP_ID || !process.env.FACEBOOK_APP_SECRET) {
+    return res.status(503).json({ message: 'تسجيل الدخول عبر فيسبوك غير مفعّل بعد' });
+  }
+  passport.authenticate('facebook', { scope: ['email'] })(req, res, next);
+});
+
+router.get('/auth/facebook/callback', (req, res, next) => {
+  passport.authenticate('facebook', (err: any, user: any) => {
+    if (err || !user) return res.redirect('/login?error=facebook');
+    req.login(user, (loginErr) => {
+      if (loginErr) return res.redirect('/login?error=facebook');
+      res.redirect('/');
+    });
+  })(req, res, next);
+});
+
 router.get('/me', authenticateToken, (req: RequestWithUser, res) => {
   res.json({ user: { ...req.user, password: undefined } });
 });

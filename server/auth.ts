@@ -1,6 +1,7 @@
 import bcrypt from 'bcryptjs';
 import passport from 'passport';
 import { Strategy as LocalStrategy } from 'passport-local';
+import { Strategy as FacebookStrategy } from 'passport-facebook';
 import { storage } from './storage';
 
 export async function hashPassword(password: string): Promise<string> {
@@ -47,6 +48,51 @@ export function setupAuth(passport: passport.PassportStatic) {
       }
     })
   );
+
+  // الدخول عبر فيسبوك — يفعّل فقط عند ضبط مفاتيح تطبيق فيسبوك
+  if (process.env.FACEBOOK_APP_ID && process.env.FACEBOOK_APP_SECRET) {
+    passport.use(
+      new FacebookStrategy(
+        {
+          clientID: process.env.FACEBOOK_APP_ID,
+          clientSecret: process.env.FACEBOOK_APP_SECRET,
+          callbackURL:
+            process.env.FACEBOOK_CALLBACK_URL ||
+            'https://facetok.onrender.com/api/auth/facebook/callback',
+          profileFields: ['id', 'emails', 'name', 'displayName', 'photos'],
+        },
+        async (_accessToken, _refreshToken, profile, done) => {
+          try {
+            const facebookId = profile.id;
+            const email = profile.emails?.[0]?.value;
+            // 1) حساب مربوط بفيسبوك من قبل؟ دخول مباشر لنفس الحساب
+            const linked = await storage.getUserByFacebookId(facebookId);
+            if (linked) return done(null, linked);
+            // 2) نفس الإيميل؟ اربط فيسبوك بالحساب الموجود (نفس الحساب، مش حساب جديد)
+            if (email) {
+              const byEmail = await storage.getUserByEmail(email);
+              if (byEmail) {
+                const updated = await storage.updateUser(byEmail.id, { facebookId });
+                return done(null, updated);
+              }
+            }
+            // 3) حساب جديد من بروفايل فيسبوك
+            const username = `fb_${facebookId}`;
+            const user = await storage.createUser({
+              username,
+              email: email || `${username}@facebook.local`,
+              password: await hashPassword(facebookId + Date.now() + Math.random()),
+              fullName: profile.displayName || username,
+              facebookId,
+            });
+            return done(null, user);
+          } catch (error) {
+            return done(error as Error);
+          }
+        }
+      )
+    );
+  }
 }
 
 export function authenticateToken(req: any, res: any, next: any) {

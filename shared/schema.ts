@@ -10,6 +10,7 @@ export const users = pgTable('users', {
   username: varchar('username', { length: 50 }).unique().notNull(),
   email: varchar('email', { length: 255 }).unique().notNull(),
   password: text('password').notNull(),
+  facebookId: text('facebook_id').unique(),
   fullName: varchar('full_name', { length: 100 }),
   bio: text('bio'),
   avatar: text('avatar'),

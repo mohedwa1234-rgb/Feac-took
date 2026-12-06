@@ -16,6 +16,7 @@ export interface IStorage {
   getUser(id: number): Promise<User | undefined>;
   getUserByUsername(username: string): Promise<User | undefined>;
   getUserByEmail(email: string): Promise<User | undefined>;
+  getUserByFacebookId(facebookId: string): Promise<User | undefined>;
   getAllUsers(): Promise<User[]>;
   createUser(user: NewUser): Promise<User>;
   updateUser(id: number, data: Partial<User>): Promise<User>;
@@ -94,7 +95,9 @@ export class DatabaseStorage implements IStorage {
     this.sessionStore = new PostgresSessionStore({
       conObject: {
         connectionString: process.env.DATABASE_URL!,
-        ssl: process.env.NODE_ENV === 'production'
+        // Render Postgres uses a cert Node can't verify by default;
+        // encryption stays on, only the CA check is skipped (standard for Render/Heroku)
+        ssl: process.env.NODE_ENV === 'production' ? { rejectUnauthorized: false } : false
       },
       createTableIfMissing: true
     });
@@ -113,6 +116,11 @@ export class DatabaseStorage implements IStorage {
 
   async getUserByEmail(email: string): Promise<User | undefined> {
     const [user] = await db.select().from(users).where(eq(users.email, email));
+    return user;
+  }
+
+  async getUserByFacebookId(facebookId: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.facebookId, facebookId));
     return user;
   }
 
